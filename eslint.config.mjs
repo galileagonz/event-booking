@@ -1,3 +1,4 @@
+// Define las reglas de linting y los archivos ignorados por el proyecto.
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";

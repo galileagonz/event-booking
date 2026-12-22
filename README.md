@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Event Invitation and RSVP
 
-## Getting Started
+Web application for sharing a family event invitation, confirming attendance, and selecting a table. It is built with Next.js, React, and Tailwind CSS.
 
-First, run the development server:
+## Features
+
+- Welcome screen with event details.
+- RSVP form with name and number of guests.
+- Visual selection of available or blocked tables.
+- RSVP confirmation summary.
+- Link to Google Maps.
+- Add the event to Google Calendar, Apple Calendar, or Outlook.
+
+## Development
+
+The project uses pnpm. Install the dependencies and start the local server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in the browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm dev    # Starts the development server
+pnpm lint   # Runs ESLint
+pnpm build  # Creates the production build
+```
 
-## Learn More
+## Event Configuration
 
-To learn more about Next.js, take a look at the following resources:
+The main event data is located in `src/lib/event.ts`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Event information: host, title, venue, and address.
+- Event date, RSVP deadline, and UTC dates.
+- Number of tables, seats per table, and blocked tables.
+- Google Maps links and calendar options.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The main components are located in `src/components/`:
 
-## Deploy on Vercel
+- `Splash.tsx`: welcome screen.
+- `RsvpForm.tsx`: RSVP flow.
+- `TablePicker.tsx`: table selection.
+- `EventDetails.tsx`: event details and location.
+- `CalendarButtons.tsx`: calendar links.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The configuration generates a static site in the `out/` folder, compatible with services such as Cloudflare Pages or GitHub Pages.
+
+After running `pnpm build`, publish the contents of `out/` to your selected hosting provider.

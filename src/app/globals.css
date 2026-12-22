@@ -1,26 +1,301 @@
+/* Estilos globales y clases visuales de la invitación. */
 @import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --grass: #14532d;
+  --grass-light: #166534;
+  --grass-dark: #0d3d21;
+  --chalk: #f6f8f3;
+  --whistle: #ffd23f;
+  --card: #c1121f;
+  --ink: #183126;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--grass-dark);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--chalk);
+  background: var(--grass-dark);
+  font-family: var(--font-body), sans-serif;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--whistle);
+  outline-offset: 3px;
+}
+
+.splash {
+  position: relative;
+  background: var(--grass-dark);
+}
+
+.splash-enter {
+  animation: splash-enter 700ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes splash-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pitch-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: .14;
+  pointer-events: none;
+}
+
+.pitch-lines::before,
+.pitch-lines::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28%;
+  border: 2px solid var(--chalk);
+}
+
+.pitch-lines::before { left: -5%; border-left: 0; }
+.pitch-lines::after { right: -5%; border-right: 0; }
+
+.pitch-circle {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: min(72vw, 420px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--chalk);
+  border-radius: 999px;
+}
+
+.pitch-half {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--chalk);
+}
+
+.pitch-ball {
+  position: absolute;
+  right: 8%;
+  top: 11%;
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--chalk);
+  border-radius: 999px;
+  transform: rotate(-12deg);
+}
+
+.pitch-ball::before,
+.pitch-ball::after,
+.pitch-ball span {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 2px solid var(--chalk);
+}
+
+.pitch-ball::before { left: 14%; top: 23%; width: 13px; height: 13px; }
+.pitch-ball::after { left: 78%; top: 70%; width: 15px; height: 15px; }
+
+.details-shell,
+.confirmation-shell {
+  background: var(--grass);
+}
+
+.back-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  border-radius: 999px;
+  padding: .65rem .9rem;
+  font-weight: 700;
+  color: var(--chalk);
+}
+
+.detail-label {
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--grass);
+}
+
+.primary-link,
+.secondary-button,
+.submit-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: .75rem 1.25rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.primary-link,
+.submit-button {
+  background: var(--whistle);
+  color: var(--grass-dark);
+  border: 2px solid var(--whistle);
+}
+
+.secondary-button {
+  background: transparent;
+  color: var(--grass-dark);
+  border: 2px solid var(--grass);
+}
+
+.section-title {
+  font-weight: 800;
+  color: var(--grass-dark);
+}
+
+.form-field {
+  width: 100%;
+  min-height: 52px;
+  border: 2px solid rgba(20,83,45,.22);
+  border-radius: 1rem;
+  background: white;
+  padding: .75rem 1rem;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.form-field::placeholder {
+  color: rgba(24,49,38,.45);
+}
+
+.attendance-toggle {
+  min-height: 52px;
+  border: 2px solid rgba(20,83,45,.22);
+  border-radius: 1rem;
+  background: white;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.attendance-selected {
+  border-color: var(--grass);
+  background: var(--grass);
+  color: var(--chalk);
+}
+
+.counter-button {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--grass);
+  color: var(--chalk);
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 700;
+}
+
+.counter-button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.table-button {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  line-height: 1;
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.table-button:not(:disabled):active {
+  transform: scale(.96);
+}
+
+.table-number {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.8rem;
+}
+
+.table-free {
+  margin-top: .35rem;
+  font-size: .65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.table-available {
+  border-color: var(--grass);
+  background: white;
+  color: var(--grass-dark);
+}
+
+.table-few {
+  border-color: #a77b00;
+  background: #fff8d8;
+  color: #725600;
+}
+
+.table-full,
+.table-unavailable {
+  border-color: rgba(193,18,31,.28);
+  background: rgba(193,18,31,.08);
+  color: var(--card);
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+.table-selected {
+  border-color: var(--grass-dark);
+  background: var(--whistle);
+  color: var(--grass-dark);
+  box-shadow: 0 0 0 3px var(--chalk), 0 0 0 5px var(--grass);
+}
+
+@media (min-width: 640px) {
+  .details-shell,
+  .confirmation-shell {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-enter {
+    animation: none;
+  }
+
+  .table-button,
+  .primary-link,
+  .submit-button {
+    transition: none;
+  }
 }
