@@ -34,6 +34,19 @@ export default function RsvpForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
+  const selectedTable = tables.find(
+    (item) => item.table_number === table
+  );
+
+  const cannotConfirm =
+    going &&
+    table !== 0 &&
+    (
+      !selectedTable ||
+      selectedTable.blocked ||
+      selectedTable.available < people
+    );
+
   // Consultar ocupación real de las mesas.
   async function loadTables() {
     setLoading(true);
@@ -72,7 +85,6 @@ export default function RsvpForm() {
     );
 
     setPeople(bounded);
-    setTable(0);
     setError("");
   }
 
@@ -418,7 +430,11 @@ export default function RsvpForm() {
 
           <button
             type="submit"
-            disabled={!open || sending || (going && loading)}
+            disabled={
+              !open ||
+              sending ||
+              (going && (loading || cannotConfirm))
+            }
             className="submit-button mt-6 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {sending ? "Enviando..." : "Confirmar"}

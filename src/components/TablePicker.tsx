@@ -7,6 +7,7 @@ export type TableOccupancy = {
   occupied: number;
   available: number;
   blocked: boolean;
+  guests: string[];
 };
 
 type TablePickerProps = {
@@ -28,6 +29,11 @@ export default function TablePicker({
     (item) => item.table_number === table
   );
 
+  const canReserve =
+    !!selectedTable &&
+    !selectedTable.blocked &&
+    selectedTable.available >= people;
+
   return (
     <section aria-labelledby="table-heading">
       <h2 id="table-heading" className="section-title">
@@ -35,7 +41,7 @@ export default function TablePicker({
       </h2>
 
       <p className="mt-1 text-sm text-[var(--ink)]/70">
-        Selecciona una mesa con suficientes lugares disponibles.
+        Selecciona una mesa para consultar sus invitados y disponibilidad.
       </p>
 
       {loading && (
@@ -54,29 +60,32 @@ export default function TablePicker({
           );
 
           const blocked = item?.blocked ?? false;
-          const free = item?.available ?? TABLES.seats;
-          const occupied = item?.occupied ?? 0;
-
-          const full = free === 0;
-          const noSpace =
-            loading || !item || blocked || full || free < people;
-
-          const few = !blocked && free > 0 && free <= 4;
+          const free = item?.available ?? 0;
+          const full = item ? free === 0 : false;
           const selected = table === number;
+
+          const cannotReserve =
+            !item || blocked || full || free < people;
+
+          const few =
+            !blocked && free > 0 && free <= 4;
 
           let stateClass = "table-available";
 
-          if (full) stateClass = "table-full";
-          else if (blocked || free < people)
+          if (blocked || full) {
+            stateClass = "table-full";
+          } else if (few) {
+            stateClass = "table-few";
+          } else if (item && free < people) {
             stateClass = "table-unavailable";
-          else if (few) stateClass = "table-few";
+          }
 
           return (
             <button
               key={number}
               type="button"
               onClick={() => onSelect(number)}
-              disabled={noSpace}
+              disabled={loading || !item}
               aria-pressed={selected}
               aria-label={
                 blocked
@@ -116,7 +125,8 @@ export default function TablePicker({
           </p>
 
           <p className="mt-1 text-sm text-[var(--ink)]/70">
-            {selectedTable.occupied} de {selectedTable.capacity} lugares ocupados.
+            {selectedTable.occupied} de{" "}
+            {selectedTable.capacity} lugares ocupados.
             {" "}
             {selectedTable.available} disponibles.
           </p>
@@ -134,10 +144,34 @@ export default function TablePicker({
             />
           </div>
 
-          <p className="mt-4 text-sm font-bold text-[var(--grass-dark)]">
-            Tu reservación: {people}{" "}
-            {people === 1 ? "persona" : "personas"}
-          </p>
+          <div className="mt-4">
+            <p className="font-bold text-[var(--grass-dark)]">
+              En esta mesa ya están:
+            </p>
+
+            {selectedTable.guests?.length > 0 ? (
+              <ul className="mt-2 space-y-2 text-sm text-[var(--ink)]">
+                {selectedTable.guests.map((guest, index) => (
+                  <li key={index}>{guest}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-[var(--ink)]/60">
+                Todavía no hay invitados registrados.
+              </p>
+            )}
+          </div>
+
+          {canReserve ? (
+            <p className="mt-4 text-sm font-bold text-[var(--grass-dark)]">
+              Tu reservación: {people}{" "}
+              {people === 1 ? "persona" : "personas"}
+            </p>
+          ) : (
+            <p className="mt-4 text-sm font-bold text-red-600">
+              Esta mesa no está disponible para nuevas reservaciones.
+            </p>
+          )}
         </div>
       )}
     </section>
