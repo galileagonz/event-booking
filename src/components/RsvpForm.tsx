@@ -33,6 +33,7 @@ export default function RsvpForm() {
 
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [managementToken, setManagementToken] = useState<string | null>(null);
 
   const selectedTable = tables.find(
     (item) => item.table_number === table
@@ -144,13 +145,15 @@ export default function RsvpForm() {
 
     try {
       if (going) {
-        const { error: reservationError } =
+        const { data: token, error: reservationError } =
           await supabase.rpc("create_reservation", {
             p_name: name.trim(),
             p_email: email.trim(),
             p_people: people,
             p_table_number: table,
           });
+
+
 
         if (reservationError) {
           console.error(
@@ -168,6 +171,13 @@ export default function RsvpForm() {
           await loadTables();
           return;
         }
+
+        if (!token) {
+          setError("No se recibió el enlace de gestión.");
+          return;
+        }
+
+        setManagementToken(token);
 
         setDone(
           `Listo, ${name.trim()}. Tu reservación es para ${people} ${
@@ -221,6 +231,15 @@ export default function RsvpForm() {
             <p className="mt-4 text-lg font-semibold">
               {done}
             </p>
+
+            {going && managementToken && (
+              <a
+                href={`/gestion?token=${encodeURIComponent(managementToken)}`}
+                className="primary-link mt-6 block w-full"
+              >
+                Gestionar mi reservación
+              </a>
+            )}
 
             {going && (
               <p className="mt-2 text-sm text-[var(--ink)]/65">
