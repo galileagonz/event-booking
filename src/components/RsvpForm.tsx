@@ -105,17 +105,17 @@ export default function RsvpForm() {
       return;
     }
 
+    if (!email.trim()) {
+      setError("Escribe tu correo electrónico.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Escribe un correo electrónico válido.");
+      return;
+    }
+
     if (going) {
-      if (!email.trim()) {
-        setError("Escribe tu correo electrónico.");
-        return;
-      }
-
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setError("Escribe un correo electrónico válido.");
-        return;
-      }
-
       if (!table) {
         setError("Elige una mesa.");
         return;
@@ -130,18 +130,20 @@ export default function RsvpForm() {
         selected.blocked ||
         selected.available < people
       ) {
+        setTable(0);
+        await loadTables();
         setError(
           "La mesa seleccionada ya no tiene suficientes lugares."
         );
-
-        setTable(0);
-        await loadTables();
         return;
       }
     }
 
     setError("");
     setSending(true);
+
+    // Evita el doble punto si el nombre termina en "."
+    const shownName = name.trim().replace(/\.+$/, "");
 
     try {
       if (going) {
@@ -161,14 +163,13 @@ export default function RsvpForm() {
             reservationError
           );
 
+          setTable(0);
+          await loadTables();
           setError(
             reservationError.message.includes("dispon")
               ? "La mesa ya no tiene suficientes lugares. Elige otra."
               : "No se pudo registrar tu reservación. Intenta nuevamente."
           );
-
-          setTable(0);
-          await loadTables();
           return;
         }
 
@@ -180,15 +181,38 @@ export default function RsvpForm() {
         setManagementToken(token);
 
         setDone(
-          `Listo, ${name.trim()}. Tu reservación es para ${people} ${
+          `Listo, ${shownName}. Tu reservación es para ${people} ${
             people === 1 ? "persona" : "personas"
           } en la mesa ${table}.`
         );
 
         await loadTables();
       } else {
+        const { error: declineError } = await supabase.rpc(
+          "register_attendance_decline",
+          { p_name: name.trim(), p_email: email.trim() }
+        );
+
+        if (declineError) {
+          // Caso esperado: no es una falla, solo se avisa al invitado.
+          if (declineError.message.includes("ya tiene una reserv")) {
+            setError(
+              "Este correo ya tiene una reservación. Para no asistir, cancélala desde tu enlace de gestión."
+            );
+            return;
+          }
+
+          console.error(
+            `Error al registrar respuesta: ${declineError.code} - ${declineError.message}`
+          );
+          setError(
+            `No se pudo guardar tu respuesta. Intenta nuevamente. (${declineError.code})`
+          );
+          return;
+        }
+
         setDone(
-          `Gracias por avisar, ${name.trim()}. Te vamos a extrañar.`
+          `Gracias por avisar, ${shownName}. Te vamos a extrañar.`
         );
       }
 
@@ -215,48 +239,59 @@ export default function RsvpForm() {
   if (view === "confirmacion") {
     return (
       <main className="confirmation-shell min-h-[100dvh] px-5 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-        <section className="mx-auto flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-3rem)] max-w-lg flex-col justify-center">
-          <div className="rounded-[2rem] bg-[var(--chalk)] p-7 text-center text-[var(--ink)]">
-            <div
-              className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--whistle)] text-3xl text-[var(--grass-dark)]"
-              aria-hidden="true"
-            >
-              ✓
-            </div>
+        <section className="mx-auto flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-3.5rem)] max-w-md flex-col justify-center text-center">
+          <h1 className="font-[family-name:var(--font-display)] text-7xl leading-none text-[var(--whistle)]">
+            {going ? "¡GOOOL!" : "Aviso recibido"}
+          </h1>
 
-            <h1 className="mt-5 font-[family-name:var(--font-display)] text-5xl leading-none text-[var(--grass-dark)]">
-              Confirmación enviada
-            </h1>
-
-            <p className="mt-4 text-lg font-semibold">
-              {done}
-            </p>
-
-            {going && managementToken && (
-              <a
-                href={`/gestion?token=${encodeURIComponent(managementToken)}`}
-                className="primary-link mt-6 block w-full"
-              >
-                Gestionar mi reservación
-              </a>
-            )}
-
+          <div className="mt-5 overflow-hidden rounded-3xl bg-[var(--chalk)] text-[var(--ink)]">
             {going && (
-              <p className="mt-2 text-sm text-[var(--ink)]/65">
-                Mesa {table} · {people}{" "}
-                {people === 1 ? "persona" : "personas"}
+              <p className="bg-[var(--whistle)] py-2 text-xs font-extrabold tracking-[0.2em] text-[var(--grass-dark)]">
+                ★ BOLETO DE ENTRADA ★
               </p>
             )}
 
-            <div className="mt-6 text-[var(--grass)]">
-              <CalendarButtons />
-            </div>
+            <p className="p-6 text-lg font-semibold">{done}</p>
+
+            {going && (
+              <div className="ticket-cut mx-4 grid grid-cols-2 py-4">
+                <p>
+                  <span className="detail-label block">Mesa</span>
+                  <span className="font-[family-name:var(--font-display)] text-7xl leading-none">
+                    {table}
+                  </span>
+                </p>
+                <p>
+                  <span className="detail-label block">
+                    {people === 1 ? "Persona" : "Personas"}
+                  </span>
+                  <span className="font-[family-name:var(--font-display)] text-7xl leading-none">
+                    {people}
+                  </span>
+                </p>
+              </div>
+            )}
+
+            {going && (
+              <div className="ticket-cut mx-4 py-4 text-[var(--grass)]">
+                <CalendarButtons />
+              </div>
+            )}
           </div>
+
+          {going && managementToken && (
+            <a
+              href={`/gestion?token=${encodeURIComponent(managementToken)}`}
+              className="primary-link mt-6 w-full"
+            >
+              Gestionar mi reservación
+            </a>
+          )}
 
           <button
             type="button"
             onClick={() => changeView("inicio")}
-            className="secondary-button mx-auto mt-5 w-full max-w-xs"
+            className="secondary-button on-dark mx-auto mt-4 w-full"
           >
             Volver al inicio
           </button>
@@ -288,7 +323,7 @@ export default function RsvpForm() {
           className="mt-4 rounded-[2rem] bg-[var(--chalk)] p-5 text-[var(--ink)] sm:p-7"
           noValidate
         >
-          <p className="font-[family-name:var(--font-display)] text-4xl text-[var(--grass-dark)]">
+          <p className="font-[family-name:var(--font-display)] text-4xl uppercase text-[var(--grass-dark)]">
             Confirma tu asistencia
           </p>
 
@@ -315,33 +350,33 @@ export default function RsvpForm() {
           </div>
 
           {/* Correo */}
-          {going && (
-            <div className="mt-5">
-              <label htmlFor="guest-email" className="section-title">
-                Correo electrónico
-              </label>
+          <div className="mt-5">
+            <label htmlFor="guest-email" className="section-title">
+              Correo electrónico
+            </label>
 
-              <input
-                id="guest-email"
-                className="form-field mt-2"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                placeholder="Ej. maria@gmail.com"
-                type="email"
-                required
-              />
+            <input
+              id="guest-email"
+              className="form-field mt-2"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              placeholder="Ej. maria@gmail.com"
+              type="email"
+              required
+            />
 
+            {going && (
               <p className="mt-1 text-sm text-[var(--ink)]/60">
                 Te enviaremos los detalles de tu reservación.
               </p>
-            </div>
-          )}
+            )}
+          </div>
 
           {/* Asistencia */}
           <fieldset className="mt-6">
             <legend className="section-title">
-              ¿Asistirás?
+              ¿Juegas este partido?
             </legend>
 
             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -356,7 +391,7 @@ export default function RsvpForm() {
                   going ? "attendance-selected" : ""
                 }`}
               >
-                Sí asistiré
+                ¡Sí voy!
               </button>
 
               <button

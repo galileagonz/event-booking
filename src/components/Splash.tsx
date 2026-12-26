@@ -1,4 +1,5 @@
 // Presenta la invitación inicial y permite entrar al formulario.
+import { useSyncExternalStore } from "react";
 import { EVENT } from "@/lib/event";
 
 type SplashProps = {
@@ -6,35 +7,58 @@ type SplashProps = {
   onConfirm: () => void;
 };
 
+// Fecha de la fiesta (los meses empiezan en 0: 1 = febrero).
+const PARTY_DAY = new Date(2027, 1, 6);
+
+const subscribe = () => () => {};
+
+function daysLeft() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((PARTY_DAY.getTime() - today.getTime()) / 86_400_000);
+}
+
 export default function Splash({ open, onConfirm }: SplashProps) {
+  // En el servidor no se muestra; así no queda fija la fecha de compilación.
+  const days = useSyncExternalStore(subscribe, daysLeft, () => null);
+
   return (
-    <section className="splash splash-enter min-h-[100dvh] overflow-hidden px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+    <section className="splash splash-enter min-h-[100dvh] overflow-hidden px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <div className="floodlights" aria-hidden="true" />
       <div className="pitch-lines" aria-hidden="true">
         <div className="pitch-circle" />
         <div className="pitch-half" />
-        <div className="pitch-ball">
-          <span />
-        </div>
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-full max-w-2xl flex-col items-center justify-between text-center">
-        <p className="mt-2 text-sm font-semibold tracking-[0.18em] text-[var(--whistle)]">ESTÁS INVITADO</p>
+      <div className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-between gap-6 text-center">
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm font-bold tracking-[0.25em] text-[var(--whistle)]">★ ESTÁS INVITADO ★</p>
+          <svg className="ball h-20 w-20" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="#f6f8f3" />
+            <path d="M50 32L67 45L61 65H39L33 45Z" fill="#0a2416" />
+            <path d="M50 32V6M67 45L92 37M61 65L76 87M39 65L24 87M33 45L8 37" stroke="#0a2416" strokeWidth="4" />
+          </svg>
+        </div>
 
-        <div className="my-auto">
-          <p className="font-[family-name:var(--font-display)] text-xl text-[var(--chalk)]/90">
-            Fiesta de la
-          </p>
-          <h1 className="font-[family-name:var(--font-display)] text-[clamp(4.8rem,24vw,8rem)] leading-[0.78] text-[var(--chalk)]">
+        <div>
+          <p className="font-[family-name:var(--font-display)] text-3xl tracking-[0.2em]">FIESTA DE LA</p>
+          <h1 className="font-[family-name:var(--font-display)] text-[clamp(4.5rem,27vw,8rem)] leading-[0.9]">
             FAMILIA
-            <span className="block text-[var(--whistle)]">DE EDDIE</span>
+            <span className="block text-[0.87em] text-[var(--whistle)]">DE EDDIE</span>
           </h1>
+        </div>
 
-          <div className="mx-auto mt-8 max-w-md border-y border-[var(--chalk)]/35 py-4">
-            <p className="font-[family-name:var(--font-display)] text-3xl text-[var(--chalk)]">
-              sábado 6 de febrero <span className="text-[var(--whistle)]">· 19:00 hr</span>
-            </p>
-            <p className="mt-1 text-lg font-semibold">{EVENT.venue}</p>
-          </div>
+        <div className="scoreboard w-full p-4">
+          <p className="font-[family-name:var(--font-display)] text-3xl">SÁBADO 6 DE FEBRERO</p>
+          <p className="flex flex-wrap justify-center gap-x-5 font-[family-name:var(--font-display)] text-3xl text-[var(--whistle)]">
+            <span>19:00 HR</span>
+            {days !== null && days >= 0 && (
+              <span>
+                {days === 0 ? "¡ES HOY!" : days === 1 ? "FALTA 1 DÍA" : `FALTAN ${days} DÍAS`}
+              </span>
+            )}
+          </p>
+          <p className="mt-1 text-lg font-semibold">{EVENT.venue}</p>
         </div>
 
         <div className="w-full">
@@ -42,11 +66,11 @@ export default function Splash({ open, onConfirm }: SplashProps) {
             type="button"
             onClick={onConfirm}
             disabled={!open}
-            className="min-h-14 w-full rounded-full bg-[var(--whistle)] px-6 text-lg font-bold text-[var(--grass-dark)] shadow-[0_8px_0_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-14 w-full rounded-full bg-[var(--whistle)] px-6 text-lg font-bold text-[var(--grass-dark)] shadow-[0_6px_0_#9c7a00] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {open ? "Confirmar asistencia" : "Confirmaciones cerradas"}
           </button>
-          {open && <p className="mt-4 text-sm text-[var(--chalk)]/85">Confirma antes del 30 de enero</p>}
+          {open && <p className="mt-4 text-sm">Confirma antes del 30 de enero</p>}
         </div>
       </div>
     </section>

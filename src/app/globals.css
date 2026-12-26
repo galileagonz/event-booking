@@ -45,7 +45,76 @@ input:focus-visible {
 
 .splash {
   position: relative;
-  background: var(--grass-dark);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Luces de estadio en las esquinas superiores. */
+.floodlights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 0, rgba(255,255,255,.2), transparent 34%),
+    radial-gradient(circle at 100% 0, rgba(255,255,255,.2), transparent 34%);
+}
+
+.ball {
+  animation: ball-in 900ms ease-out both;
+}
+
+@keyframes ball-in {
+  from { transform: translateY(-24px) rotate(-180deg); }
+  to { transform: none; }
+}
+
+/* Marcador oscuro. */
+.scoreboard {
+  background: #08200f;
+  border: 2px solid #2f6b45;
+  border-radius: 1.25rem;
+  color: var(--chalk);
+}
+
+.scoreboard .detail-label {
+  color: var(--whistle);
+}
+
+.secondary-button.on-dark {
+  color: var(--chalk);
+  border-color: var(--chalk);
+}
+
+.display-title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--grass-dark);
+}
+
+.ticket-cut {
+  border-top: 3px dashed #9db3a4;
+}
+
+.seat-bar {
+  display: block;
+  width: 70%;
+  height: 5px;
+  margin-top: .4rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #d5ded7;
+}
+
+.seat-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--grass);
+}
+
+.table-full .seat-bar > span,
+.table-unavailable .seat-bar > span {
+  background: #a8433f;
 }
 
 .splash-enter {
@@ -125,8 +194,10 @@ input:focus-visible {
 .pitch-ball::after { left: 78%; top: 70%; width: 15px; height: 15px; }
 
 .details-shell,
-.confirmation-shell {
-  background: var(--grass);
+.confirmation-shell,
+.splash {
+  background: repeating-linear-gradient(180deg,
+    #0d3b22 0, #0d3b22 80px, #0f4427 80px, #0f4427 160px);
 }
 
 .back-button {
@@ -166,6 +237,7 @@ input:focus-visible {
   background: var(--whistle);
   color: var(--grass-dark);
   border: 2px solid var(--whistle);
+  box-shadow: 0 5px 0 #9c7a00;
 }
 
 .secondary-button {
@@ -267,11 +339,9 @@ input:focus-visible {
 
 .table-full,
 .table-unavailable {
-  border-color: rgba(193,18,31,.28);
-  background: rgba(193,18,31,.08);
-  color: var(--card);
-  opacity: .58;
-  cursor: not-allowed;
+  border-color: #d9c9c6;
+  background: #efeae8;
+  color: #6e5a57;
 }
 
 .table-selected {
@@ -289,7 +359,8 @@ input:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .splash-enter {
+  .splash-enter,
+  .ball {
     animation: none;
   }
 

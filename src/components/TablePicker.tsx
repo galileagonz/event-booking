@@ -36,7 +36,7 @@ export default function TablePicker({
 
   return (
     <section aria-labelledby="table-heading">
-      <h2 id="table-heading" className="section-title">
+      <h2 id="table-heading" className="display-title">
         Elige tu mesa
       </h2>
 
@@ -74,11 +74,18 @@ export default function TablePicker({
 
           if (blocked || full) {
             stateClass = "table-full";
+          } else if (item && cannotReserve) {
+            stateClass = "table-unavailable";
           } else if (few) {
             stateClass = "table-few";
-          } else if (item && free < people) {
-            stateClass = "table-unavailable";
           }
+
+          // Porcentaje ocupado para la barra de cada mesa.
+          const filled = item
+            ? blocked
+              ? 100
+              : (item.occupied / item.capacity) * 100
+            : 0;
 
           return (
             <button
@@ -105,7 +112,11 @@ export default function TablePicker({
                     ? "Cargando"
                     : full
                       ? "Llena"
-                      : `${free} libres`}
+                      : `${free} ${free === 1 ? "libre" : "libres"}`}
+              </span>
+
+              <span className="seat-bar" aria-hidden="true">
+                <span style={{ width: `${filled}%` }} />
               </span>
             </button>
           );
