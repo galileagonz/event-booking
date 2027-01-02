@@ -1,4 +1,5 @@
 // Presenta la invitación inicial y permite entrar al formulario.
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { EVENT } from "@/lib/event";
 
@@ -24,6 +25,33 @@ export default function Splash({ open, onConfirm }: SplashProps) {
 
   return (
     <section className="splash splash-enter min-h-[100dvh] overflow-hidden px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <Link
+        aria-label="Acceso al organizador"
+        className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-black/30 text-[var(--chalk)] backdrop-blur-sm transition-colors hover:border-[var(--whistle)] hover:text-[var(--whistle)]"
+        href="/organizador"
+        title="Acceso al organizador"
+      >
+        <svg
+          aria-hidden="true"
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M4.5 20a7.5 7.5 0 0 1 15 0M18 8.5h3m-1.5-1.5v3"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.8"
+          />
+        </svg>
+      </Link>
       <div className="floodlights" aria-hidden="true" />
       <div className="pitch-lines" aria-hidden="true">
         <div className="pitch-circle" />

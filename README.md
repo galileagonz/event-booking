@@ -7,6 +7,7 @@ Web application for sharing a family event invitation, confirming attendance, an
 - Welcome screen with event details.
 - RSVP form with name and number of guests.
 - Visual selection of available or blocked tables.
+- Private organizer panel at `/organizador`, linked from the invitation's home screen.
 - RSVP confirmation summary.
 - Link to Google Maps.
 - Add the event to Google Calendar, Apple Calendar, or Outlook.
@@ -52,3 +53,14 @@ The main components are located in `src/components/`:
 The configuration generates a static site in the `out/` folder, compatible with services such as Cloudflare Pages or GitHub Pages.
 
 After running `pnpm build`, publish the contents of `out/` to your selected hosting provider.
+
+## Transactional email
+
+RSVP emails are sent by the Supabase Edge Function in `supabase/functions/rsvp-email-webhook/`, not by the static site. Configure these Edge Function secrets before enabling database webhooks:
+
+- `RESEND_API_KEY`: a Resend sending key.
+- `RESEND_FROM`: the verified sender address. `onboarding@resend.dev` is only suitable for testing.
+- `ADMIN_NOTIFICATION_EMAIL`: the organizer address for RSVP notifications.
+- `PUBLIC_SITE_URL`: the public base URL used in guest management links.
+
+Deploy the function with the Supabase CLI, then create `INSERT` database webhooks for `public.reservations` and `public.attendance_declines`, selecting this Edge Function and adding the Supabase secret key header. The function accepts only authenticated Supabase service-to-service webhook requests.

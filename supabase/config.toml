@@ -1,0 +1,5 @@
+# Configura el proyecto Supabase y la validación de su Edge Function.
+project_id = "event-booking"
+
+[functions.rsvp-email-webhook]
+verify_jwt = false
